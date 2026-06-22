@@ -1,0 +1,9 @@
+[project]
+name = "deformable-observer"
+version = "0.1.0"
+description = "Research prototype platform for observing deformable scenes."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["server", "python/observer"]

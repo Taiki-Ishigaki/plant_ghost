@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deformable-observer.local/schemas/observation_event.schema.json",
+  "title": "ObservationSession",
+  "description": "Reusable observation result schema for deformable objects such as plants, ropes, nets, hoses, and flexible robots.",
+  "type": "object",
+  "required": [
+    "session_id",
+    "observed_target_type",
+    "image_pair",
+    "view_alignment",
+    "changes",
+    "visualization",
+    "note",
+    "note_ja"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "Stable identifier for one comparison session."
+    },
+    "observed_target_type": {
+      "type": "string",
+      "description": "Generic object category, for example deformable_object, plant, rope, net, hose, or flexible_robot."
+    },
+    "image_pair": {
+      "$ref": "#/$defs/ImagePair"
+    },
+    "view_alignment": {
+      "$ref": "#/$defs/ViewAlignment"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ChangeEvent"
+      }
+    },
+    "visualization": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ChangeVisualization"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "note": {
+      "$ref": "#/$defs/ObservationNote"
+    },
+    "note_ja": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "ImageSize": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ImagePair": {
+      "type": "object",
+      "required": [
+        "previous_image_path",
+        "current_image_path",
+        "previous_size",
+        "current_size"
+      ],
+      "properties": {
+        "previous_image_path": {
+          "type": "string"
+        },
+        "current_image_path": {
+          "type": "string"
+        },
+        "previous_size": {
+          "$ref": "#/$defs/ImageSize"
+        },
+        "current_size": {
+          "$ref": "#/$defs/ImageSize"
+        }
+      }
+    },
+    "ViewAlignment": {
+      "type": "object",
+      "required": [
+        "method",
+        "confidence_score",
+        "mean_abs_diff",
+        "normalized_diff",
+        "resized_to"
+      ],
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mean_abs_diff": {
+          "type": "number",
+          "minimum": 0
+        },
+        "normalized_diff": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "resized_to": {
+          "$ref": "#/$defs/ImageSize"
+        }
+      }
+    },
+    "ChangeEvent": {
+      "type": "object",
+      "required": ["part", "type", "confidence", "description_ja"],
+      "properties": {
+        "part": {
+          "type": "string",
+          "description": "Observed component name. Keep generic, such as scene, image_frame, tip, edge, surface, segment, or marker."
+        },
+        "type": {
+          "type": "string",
+          "description": "Change type, for example appearance_change, position_change, angle_change, length_change, size_change, or deformation."
+        },
+        "direction": {
+          "type": ["string", "null"],
+          "description": "Optional direction or qualitative trend, for example left, right, upward, downward, expanded, contracted, or resized_for_comparison."
+        },
+        "amount_px": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "description_ja": {
+          "type": "string"
+        }
+      }
+    },
+    "ChangedRegion": {
+      "type": "object",
+      "required": ["x", "y", "width", "height", "area_px"],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "area_px": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "ChangeVisualization": {
+      "type": "object",
+      "required": ["image_path", "image_url", "regions"],
+      "properties": {
+        "image_path": {
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChangedRegion"
+          }
+        }
+      }
+    },
+    "ObservationNote": {
+      "type": "object",
+      "required": ["language", "text_ja", "source"],
+      "properties": {
+        "language": {
+          "type": "string",
+          "const": "ja"
+        },
+        "text_ja": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "How the note was generated, for example template or local_llm."
+        }
+      }
+    }
+  }
+}

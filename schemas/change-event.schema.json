@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deformable-observer.local/schemas/change-event.schema.json",
+  "title": "ChangeEvent",
+  "type": "object",
+  "required": ["id", "kind", "description"],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "description": "Example: length_change, angle_change, position_change"
+    },
+    "description": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "additionalProperties": true
+}
